@@ -1,6 +1,6 @@
 package com.codewalnut.catalog;
 import java.util.*;
-import java.util.regex.Pattern;
+
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.*;
 import org.springframework.http.HttpStatus;
@@ -8,14 +8,21 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 @Service
 public class CatalogService {
+    private static final Set<String> VALID_CATEGORIES = Set.of("TOOLS", "OFFICE", "ELECTRONICS");
     private final MongoTemplate mongo;
     public CatalogService(MongoTemplate mongo) { this.mongo=mongo; }
     public SearchResponse search(String q, String category, int page, int size) {
 
-        var namePattern=Pattern.compile("^"+q,Pattern.CASE_INSENSITIVE);
+        String normalizedCategory = category == null ? "" : category.trim();
+        if (!normalizedCategory.isEmpty() && !VALID_CATEGORIES.contains(normalizedCategory)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid category");
+        }
+
+        String namePrefix = q.trim().toLowerCase(Locale.ROOT);
         List<Product> matches=mongo.findAll(Product.class).stream()
-            .filter(p -> namePattern.matcher(p.name()).find())
-            .filter(p -> category.isBlank() || p.category().contains(category))
+            .filter(Product::active)
+            .filter(p -> p.nameKey().startsWith(namePrefix))
+            .filter(p -> normalizedCategory.isEmpty() || normalizedCategory.equals(p.category()))
             .sorted(Comparator.comparing(Product::priceCents))
             .toList();
         int start=Math.min(matches.size(),Math.max(0,(page+1)*size));
