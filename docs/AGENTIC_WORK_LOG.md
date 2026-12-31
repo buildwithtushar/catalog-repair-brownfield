@@ -7,14 +7,17 @@ Fill this in while working. Concise; do not paste private chats or secrets.
 ## Agent interactions (at least 3 substantive examples)
 | Task / prompt summary | Agent proposal | What I verified / rejected | Evidence (test / command / commit) |
 |---|---|---|---|
-| | | | |
+| CW-01: review login credential verification | Use the injected PasswordEncoder to verify the stored hash before issuing a token. | Confirmed the starter omitted the check and reproduced HTTP 200 for a wrong password. | LoginControllerTest covers valid, wrong and unknown credentials. |
+| CW-02: review visibility authorization | Restrict PATCH visibility to ADMIN and retain read access for VIEWER and ADMIN. | Checked security matcher order and verified denied requests never reach the service. | CatalogAuthorizationTest: 3 tests passed. |
 
 ## Decision / trade-off log
 | Decision | Alternatives | Why | Risk / mitigation |
 |---|---|---|---|
-| | | | |
+| Verify passwords before token issuance | Username-only lookup | Prevents issuing tokens for incorrect passwords. | Return the same generic 401 for unknown users and wrong passwords. |
+| Enforce role at the security filter | Rely on hidden UI controls | Direct API calls must enforce authorization. | Viewer receives 403; unauthenticated requests receive 401. |
 
 ## Test and performance evidence
-- Commands, results, environment:
-- Known limitations, unverified assumptions:
-- Next steps if more time:
+- `mvn -pl auth-service -Dtest=LoginControllerTest test` passed 3 controller unit tests using real BCrypt and mocked repository/token service in an isolated local build.
+- HTTP and MongoDB integration coverage remains to be added with the broader regression suite.
+- `mvn -pl catalog-service -Dtest=CatalogAuthorizationTest test` passed 3 MVC security tests in an isolated build. Mock JWTs cover role authorization; malformed and missing tokens are rejected.
+- Local Docker API probe: viewer PATCH 403, missing/invalid token 401, admin PATCH to a nonexistent product 404. No product data was modified.
