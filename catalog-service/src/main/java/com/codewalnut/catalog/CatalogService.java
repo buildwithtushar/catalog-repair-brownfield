@@ -14,6 +14,7 @@ public class CatalogService {
 
         var namePattern=Pattern.compile("^"+q,Pattern.CASE_INSENSITIVE);
         List<Product> matches=mongo.findAll(Product.class).stream()
+            .filter(Product::active)
             .filter(p -> namePattern.matcher(p.name()).find())
             .filter(p -> category.isBlank() || p.category().contains(category))
             .sorted(Comparator.comparing(Product::priceCents))

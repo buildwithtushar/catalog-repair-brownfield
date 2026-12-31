@@ -21,7 +21,11 @@ public class LoginController {
 
         UserAccount account=users.findById(request.username()).orElseThrow(
             () -> new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Invalid credentials"));
-        return new LoginResponse(tokens.issue(account),account.role());
+        if (!passwords.matches(request.password(), account.passwordHash())) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
+        }
+
+        return new LoginResponse(tokens.issue(account), account.role());
 
     }
 }
