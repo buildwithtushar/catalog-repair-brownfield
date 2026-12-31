@@ -1,6 +1,6 @@
 package com.codewalnut.catalog;
 import java.util.*;
-import java.util.regex.Pattern;
+
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.*;
 import org.springframework.http.HttpStatus;
@@ -12,10 +12,10 @@ public class CatalogService {
     public CatalogService(MongoTemplate mongo) { this.mongo=mongo; }
     public SearchResponse search(String q, String category, int page, int size) {
 
-        var namePattern=Pattern.compile("^"+q,Pattern.CASE_INSENSITIVE);
+        String namePrefix = q.trim().toLowerCase(Locale.ROOT);
         List<Product> matches=mongo.findAll(Product.class).stream()
             .filter(Product::active)
-            .filter(p -> namePattern.matcher(p.name()).find())
+            .filter(p -> p.nameKey().startsWith(namePrefix))
             .filter(p -> category.isBlank() || p.category().contains(category))
             .sorted(Comparator.comparing(Product::priceCents))
             .toList();
