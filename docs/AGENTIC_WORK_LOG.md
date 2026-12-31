@@ -14,6 +14,8 @@ Fill this in while working. Concise; do not paste private chats or secrets.
 
 | CW-04: review literal name matching | Normalize the query with trim and Locale.ROOT, then compare against nameKey. | Verified metacharacters remain literal and padded mixed-case input matches. | CatalogNameSearchTest: 3 tests passed. |
 
+| CW-05: review category filtering | Validate trimmed input against an exact, case-sensitive allowlist. | Verified invalid values are rejected before accessing Mongo and name/category filters combine. | CatalogCategoryTest: 5 cases passed. |
+
 ## Decision / trade-off log
 | Decision | Alternatives | Why | Risk / mitigation |
 |---|---|---|---|
@@ -24,6 +26,8 @@ Fill this in while working. Concise; do not paste private chats or secrets.
 
 | Compare normalized string prefixes | Escape a regex | Existing nameKey supports literal matching directly. | Database-side search remains tracked under CW-08. |
 
+| Validate category on the server | Trust the dropdown or use substring matching | Direct API requests must enforce the same contract. | Invalid categories return 400. |
+
 ## Test and performance evidence
 - `mvn -pl auth-service -Dtest=LoginControllerTest test` passed 3 controller unit tests using real BCrypt and mocked repository/token service in an isolated local build.
 - HTTP and MongoDB integration coverage remains to be added with the broader regression suite.
@@ -32,3 +36,4 @@ Fill this in while working. Concise; do not paste private chats or secrets.
 - CW-03: CatalogVisibilityTest and CatalogAuthorizationTest passed (6 tests) in an isolated Maven build. Local Docker API checks returned zero hidden matches for VIEWER and ADMIN; active Alpha results remained visible. Pagination remains tracked under CW-06.
 - CW-04: CatalogNameSearchTest, CatalogVisibilityTest and CatalogAuthorizationTest passed (9 tests) in an isolated Maven build. Query length validation remains tracked under CW-06.
 - Local Docker API verification for CW-04 returned FIX-005 for A+B, zero matches for .*, and identical results for padded mixed-case ALPHA and alpha. Used page=-1 to inspect items while CW-06 remains open.
+- CW-05: category, name, visibility and authorization tests passed (14 cases) in an isolated Maven build.
