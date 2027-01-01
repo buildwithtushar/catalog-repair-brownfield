@@ -32,8 +32,8 @@ class CatalogPaginationTest {
         SearchResponse second = service.search("alpha", "TOOLS", 1, 2);
         SearchResponse beyond = service.search("alpha", "TOOLS", 2, 2);
 
-        assertThat(first.items()).extracting(SearchResponse.ProductView::id).containsExactly("1", "2");
-        assertThat(second.items()).extracting(SearchResponse.ProductView::id).containsExactly("3");
+        assertThat(first.items()).extracting(SearchResponse.ProductView::id).containsExactly("1", "3");
+        assertThat(second.items()).extracting(SearchResponse.ProductView::id).containsExactly("2");
         assertThat(beyond.items()).isEmpty();
         for (SearchResponse result : List.of(first, second, beyond)) {
             assertThat(result.total()).isEqualTo(3);

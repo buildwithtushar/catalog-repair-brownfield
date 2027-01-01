@@ -18,6 +18,8 @@ Fill this in while working. Concise; do not paste private chats or secrets.
 
 | CW-06: review pagination and bounds | Validate page, size and trimmed query length before search; use page times size as the offset. | Verified first, next and empty pages, boundary errors and nonnumeric HTTP parameters. | CatalogPaginationTest: 8 cases passed. |
 
+| CW-07: review ordering | Sort by nameKey and then ID before pagination. | Checked duplicate names with conflicting prices and repeated page requests. | CatalogOrderingTest passed. |
+
 ## Decision / trade-off log
 | Decision | Alternatives | Why | Risk / mitigation |
 |---|---|---|---|
@@ -32,6 +34,8 @@ Fill this in while working. Concise; do not paste private chats or secrets.
 
 | Validate bounds before search | Clamp invalid values silently | The API contract requires 400 for invalid input. | Bounded values also prevent offset overflow. |
 
+| Use ID as the name tie-breaker | Sort by price | Unique IDs provide deterministic ordering for equal names. | MongoDB-side sorting remains tracked under CW-08. |
+
 ## Test and performance evidence
 - `mvn -pl auth-service -Dtest=LoginControllerTest test` passed 3 controller unit tests using real BCrypt and mocked repository/token service in an isolated local build.
 - HTTP and MongoDB integration coverage remains to be added with the broader regression suite.
@@ -43,3 +47,5 @@ Fill this in while working. Concise; do not paste private chats or secrets.
 - CW-05: category, name, visibility and authorization tests passed (14 cases) in an isolated Maven build.
 - CW-06: 23 catalog tests passed in an isolated Maven build, including 8 pagination and validation cases. HTTP parameter conversion was checked with MockMvc.
 - Local Docker API: Alpha page 0 returned 2 items, page 1 returned 1, and page 1000 returned 0 with unchanged total. Negative/oversized bounds, nonnumeric size and 81-character query returned 400.
+- CW-07: 24 catalog tests passed in an isolated Maven build, including name/ID ordering and pagination regression coverage.
+- CW-07 local Docker API: Alpha page 0 returned FIX-002/FIX-003, page 1 returned FIX-007; repeating page 0 preserved order. Duplicate-name tie-breaking is covered by the unit test using synthetic fixtures.

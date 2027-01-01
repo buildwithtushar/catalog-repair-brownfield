@@ -34,7 +34,7 @@ public class CatalogService {
             .filter(Product::active)
             .filter(p -> p.nameKey().startsWith(namePrefix))
             .filter(p -> normalizedCategory.isEmpty() || normalizedCategory.equals(p.category()))
-            .sorted(Comparator.comparing(Product::priceCents))
+            .sorted(Comparator.comparing(Product::nameKey).thenComparing(Product::id))
             .toList();
         int start = Math.min(matches.size(), page * size);
         int end = Math.min(matches.size(), start + size);
