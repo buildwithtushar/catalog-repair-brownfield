@@ -31,4 +31,4 @@ Required matrix (add rows or append columns):
 | CW-07 | Price sorting and unstable ties | a957f0c | CatalogOrderingTest, CatalogMongoSearchIntegrationTest | Complete |
 | CW-08 | Full collection loaded per search | 73c8f8e | CatalogMongoSearchIntegrationTest, PERFORMANCE.md | Complete, localhost timing limitation documented |
 | CW-09 | Per-key requests and stale pages | 6aba267 | search-interactions.spec.js, stack-journeys | Complete, delayed response tested |
-| CW-10 | Smoke tests lacked security and journey coverage | fix/cw-10-regression-tests, pending commit | stack-api, stack-journeys, Maven suite | Complete on working branch, commit pending |
+| CW-10 | Smoke tests lacked security and journey coverage | 517dbfc | stack-api, stack-journeys, Maven suite | Complete |
