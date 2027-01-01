@@ -16,6 +16,8 @@ Fill this in while working. Concise; do not paste private chats or secrets.
 
 | CW-05: review category filtering | Validate trimmed input against an exact, case-sensitive allowlist. | Verified invalid values are rejected before accessing Mongo and name/category filters combine. | CatalogCategoryTest: 5 cases passed. |
 
+| CW-06: review pagination and bounds | Validate page, size and trimmed query length before search; use page times size as the offset. | Verified first, next and empty pages, boundary errors and nonnumeric HTTP parameters. | CatalogPaginationTest: 8 cases passed. |
+
 ## Decision / trade-off log
 | Decision | Alternatives | Why | Risk / mitigation |
 |---|---|---|---|
@@ -28,6 +30,8 @@ Fill this in while working. Concise; do not paste private chats or secrets.
 
 | Validate category on the server | Trust the dropdown or use substring matching | Direct API requests must enforce the same contract. | Invalid categories return 400. |
 
+| Validate bounds before search | Clamp invalid values silently | The API contract requires 400 for invalid input. | Bounded values also prevent offset overflow. |
+
 ## Test and performance evidence
 - `mvn -pl auth-service -Dtest=LoginControllerTest test` passed 3 controller unit tests using real BCrypt and mocked repository/token service in an isolated local build.
 - HTTP and MongoDB integration coverage remains to be added with the broader regression suite.
@@ -37,3 +41,5 @@ Fill this in while working. Concise; do not paste private chats or secrets.
 - CW-04: CatalogNameSearchTest, CatalogVisibilityTest and CatalogAuthorizationTest passed (9 tests) in an isolated Maven build. Query length validation remains tracked under CW-06.
 - Local Docker API verification for CW-04 returned FIX-005 for A+B, zero matches for .*, and identical results for padded mixed-case ALPHA and alpha. Used page=-1 to inspect items while CW-06 remains open.
 - CW-05: category, name, visibility and authorization tests passed (14 cases) in an isolated Maven build.
+- CW-06: 23 catalog tests passed in an isolated Maven build, including 8 pagination and validation cases. HTTP parameter conversion was checked with MockMvc.
+- Local Docker API: Alpha page 0 returned 2 items, page 1 returned 1, and page 1000 returned 0 with unchanged total. Negative/oversized bounds, nonnumeric size and 81-character query returned 400.
