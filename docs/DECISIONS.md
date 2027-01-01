@@ -15,3 +15,11 @@ The count and page are separate reads, so concurrent visibility
 updates may briefly change the total between reads. Deep skip and
 exact count can still scan many index entries. See PERFORMANCE.md
 for measured plans, latency and the Windows localhost diagnostic.
+
+## CW-09 search interactions
+
+The search hook debounces query text by 300 ms and resets the page
+when the query or category changes. Each request has an abort signal
+and a local ownership guard so obsolete responses and cleanup cannot
+change the current result or loading state. A 401 clears the session.
+Other failures remain visible through an alert.

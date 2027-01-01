@@ -22,6 +22,8 @@ Fill this in while working. Concise; do not paste private chats or secrets.
 
 | CW-08: review search scalability | Move filtering, sorting and pagination to MongoDB with compound indexes. | Checked literal matching and stable ordering with real MongoDB. Reviewed the separate count cost and localhost connection delay. | 26 catalog cases passed, including 2 real-MongoDB cases. |
 
+| CW-09: review search interactions | Debounce query changes, abort obsolete requests and guard state updates. | Verified delayed responses, page reset and expired sessions with Playwright. | 6 browser tests passed using Node 22 and local Chrome. |
+
 ## Decision / trade-off log
 | Decision | Alternatives | Why | Risk / mitigation |
 |---|---|---|---|
@@ -40,6 +42,8 @@ Fill this in while working. Concise; do not paste private chats or secrets.
 
 | Keep exact totals | Return approximate totals | The API requires exact matching counts. | Index scans still have a cost, especially for broad queries. |
 
+| Guard request ownership as well as abort | Abort alone | An obsolete response or finally handler must not update current state. | Delayed-response browser test covers the visible result. |
+
 ## Test and performance evidence
 - `mvn -pl auth-service -Dtest=LoginControllerTest test` passed 3 controller unit tests using real BCrypt and mocked repository/token service in an isolated local build.
 - HTTP and MongoDB integration coverage remains to be added with the broader regression suite.
@@ -54,3 +58,5 @@ Fill this in while working. Concise; do not paste private chats or secrets.
 - CW-07: 24 catalog tests passed in an isolated Maven build, including name/ID ordering and pagination regression coverage.
 - CW-07 local Docker API: Alpha page 0 returned FIX-002/FIX-003, page 1 returned FIX-007; repeating page 0 preserved order. Duplicate-name tie-breaking is covered by the unit test using synthetic fixtures.
 - CW-08: 26 catalog tests passed, including real MongoDB pagination and literal-prefix checks. Local API checks confirmed hidden products and invalid categories remain rejected. See PERFORMANCE.md for both benchmark routes and explain results.
+- CW-09: Vite production build passed. Six Playwright tests passed using Node 22 and installed Chrome, including debounce, query/category page reset, delayed responses, 401 and 403 handling. The local Compose frontend was rebuilt.
+- npm audit reported three pre-existing development dependency advisories: Vite critical, Playwright high and @playwright/test high. Dependency upgrades remain outstanding.
