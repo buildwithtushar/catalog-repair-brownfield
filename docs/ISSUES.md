@@ -22,13 +22,13 @@ Reproduce and link each ticket to test(s), implementation and verification (or e
 Required matrix (add rows or append columns):
 | Ticket | Baseline reproduction | Fix / commit | Regression test | Result / limitation |
 |---|---|---|---|---|
-| CW-01 | | | | |
-| CW-02 | | | | |
-| CW-03 | | | | |
-| CW-04 | | | | |
-| CW-05 | | | | |
-| CW-06 | | | | |
-| CW-07 | | | | |
-| CW-08 | | | | |
-| CW-09 | | | | |
-| CW-10 | | | | |
+| CW-01 | Wrong password could issue a token | 100ee22 | LoginControllerTest, stack-api | Complete, real HTTP invalid login checked |
+| CW-02 | Viewer could PATCH visibility | 4956902 | CatalogAuthorizationTest, stack-api | Complete, viewer 403 and admin restore |
+| CW-03 | Hidden item included in search total | d07bf7e | CatalogVisibilityTest, stack-api | Complete, hidden items excluded |
+| CW-04 | A+B and .* interpreted as regex | 9612748 | CatalogNameSearchTest, CatalogMongoSearchIntegrationTest, stack-api | Complete |
+| CW-05 | Partial category accepted | 61bb464 | CatalogCategoryTest, stack-api | Complete, invalid returns 400 |
+| CW-06 | First page skipped, invalid bounds accepted | 4d9b8e9 | CatalogPaginationTest, CatalogMongoSearchIntegrationTest | Complete |
+| CW-07 | Price sorting and unstable ties | a957f0c | CatalogOrderingTest, CatalogMongoSearchIntegrationTest | Complete |
+| CW-08 | Full collection loaded per search | 73c8f8e | CatalogMongoSearchIntegrationTest, PERFORMANCE.md | Complete, localhost timing limitation documented |
+| CW-09 | Per-key requests and stale pages | 6aba267 | search-interactions.spec.js, stack-journeys | Complete, delayed response tested |
+| CW-10 | Smoke tests lacked security and journey coverage | fix/cw-10-regression-tests, pending commit | stack-api, stack-journeys, Maven suite | Complete on working branch, commit pending |
