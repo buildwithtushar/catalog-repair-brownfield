@@ -1,8 +1,8 @@
 package com.codewalnut.catalog;
 
+import static com.codewalnut.catalog.CatalogQueryFixtures.givenProducts;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -14,7 +14,7 @@ class CatalogVisibilityTest {
 
     @Test
     void searchExcludesInactiveProductsFromItemsAndTotal() {
-        when(mongo.findAll(Product.class)).thenReturn(List.of(
+        givenProducts(mongo, List.of(
                 new Product("active", "Alpha Drill", "alpha drill", "TOOLS", 1000, true),
                 new Product("hidden", "Alpha Hidden", "alpha hidden", "TOOLS", 500, false)));
 
@@ -26,7 +26,7 @@ class CatalogVisibilityTest {
 
     @Test
     void hiddenProductDoesNotCountAsAnExactNameMatch() {
-        when(mongo.findAll(Product.class)).thenReturn(List.of(
+        givenProducts(mongo, List.of(
                 new Product("hidden", "Alpha Hidden", "alpha hidden", "TOOLS", 500, false)));
 
         SearchResponse result = service.search("Alpha Hidden", "", 0, 20);
@@ -37,7 +37,7 @@ class CatalogVisibilityTest {
 
     @Test
     void unhiddenProductCanBeFoundAgain() {
-        when(mongo.findAll(Product.class)).thenReturn(List.of(
+        givenProducts(mongo, List.of(
                 new Product("restored", "Alpha Hidden", "alpha hidden", "TOOLS", 500, true)));
 
         assertThat(service.search("Alpha Hidden", "", 0, 20).total()).isEqualTo(1);

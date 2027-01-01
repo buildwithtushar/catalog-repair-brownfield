@@ -20,6 +20,8 @@ Fill this in while working. Concise; do not paste private chats or secrets.
 
 | CW-07: review ordering | Sort by nameKey and then ID before pagination. | Checked duplicate names with conflicting prices and repeated page requests. | CatalogOrderingTest passed. |
 
+| CW-08: review search scalability | Move filtering, sorting and pagination to MongoDB with compound indexes. | Checked literal matching and stable ordering with real MongoDB. Reviewed the separate count cost and localhost connection delay. | 26 catalog cases passed, including 2 real-MongoDB cases. |
+
 ## Decision / trade-off log
 | Decision | Alternatives | Why | Risk / mitigation |
 |---|---|---|---|
@@ -36,6 +38,8 @@ Fill this in while working. Concise; do not paste private chats or secrets.
 
 | Use ID as the name tie-breaker | Sort by price | Unique IDs provide deterministic ordering for equal names. | MongoDB-side sorting remains tracked under CW-08. |
 
+| Keep exact totals | Return approximate totals | The API requires exact matching counts. | Index scans still have a cost, especially for broad queries. |
+
 ## Test and performance evidence
 - `mvn -pl auth-service -Dtest=LoginControllerTest test` passed 3 controller unit tests using real BCrypt and mocked repository/token service in an isolated local build.
 - HTTP and MongoDB integration coverage remains to be added with the broader regression suite.
@@ -49,3 +53,4 @@ Fill this in while working. Concise; do not paste private chats or secrets.
 - Local Docker API: Alpha page 0 returned 2 items, page 1 returned 1, and page 1000 returned 0 with unchanged total. Negative/oversized bounds, nonnumeric size and 81-character query returned 400.
 - CW-07: 24 catalog tests passed in an isolated Maven build, including name/ID ordering and pagination regression coverage.
 - CW-07 local Docker API: Alpha page 0 returned FIX-002/FIX-003, page 1 returned FIX-007; repeating page 0 preserved order. Duplicate-name tie-breaking is covered by the unit test using synthetic fixtures.
+- CW-08: 26 catalog tests passed, including real MongoDB pagination and literal-prefix checks. Local API checks confirmed hidden products and invalid categories remain rejected. See PERFORMANCE.md for both benchmark routes and explain results.

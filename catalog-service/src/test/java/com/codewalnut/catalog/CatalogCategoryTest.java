@@ -1,10 +1,10 @@
 package com.codewalnut.catalog;
 
+import static com.codewalnut.catalog.CatalogQueryFixtures.givenProducts;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -29,7 +29,7 @@ class CatalogCategoryTest {
 
     @Test
     void combinesTrimmedCategoryWithNamePrefix() {
-        when(mongo.findAll(Product.class)).thenReturn(List.of(
+        givenProducts(mongo, List.of(
                 new Product("1", "Alpha Drill", "alpha drill", "TOOLS", 100, true),
                 new Product("2", "Alpha Notebook", "alpha notebook", "OFFICE", 200, true),
                 new Product("3", "Beta Drill", "beta drill", "TOOLS", 300, true)));

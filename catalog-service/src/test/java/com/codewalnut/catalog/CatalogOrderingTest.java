@@ -1,8 +1,8 @@
 package com.codewalnut.catalog;
 
+import static com.codewalnut.catalog.CatalogQueryFixtures.givenProducts;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -14,7 +14,7 @@ class CatalogOrderingTest {
 
     @Test
     void ordersByNameKeyThenIdAcrossPagesRegardlessOfPriceOrInputOrder() {
-        when(mongo.findAll(Product.class)).thenReturn(List.of(
+        givenProducts(mongo, List.of(
                 new Product("3", "Alpha Drill", "alpha drill", "TOOLS", 100, true),
                 new Product("4", "Alpha Saw", "alpha saw", "TOOLS", 50, true),
                 new Product("2", "Alpha Drill", "alpha drill", "TOOLS", 200, true),
